@@ -1,0 +1,55 @@
+# Dependencies and build output (rebuilt inside image)
+node_modules
+.next
+out
+build
+coverage
+.turbo
+
+# Git / IDE
+.git
+.gitignore
+.vscode
+.idea
+*.md
+!RAILWAY.md
+
+# Secrets and local env (never bake into image)
+.env
+.env.*
+!.env.example
+.vercel
+.railway
+
+# Local / volume SQLite data (Railway volume provides /app/data/crm.db)
+prisma/*.db
+prisma/*.db-journal
+prisma/*.db-wal
+prisma/*.db-shm
+*.sqlite
+*.sqlite3
+*.sql
+*.dump
+*.backup
+*.bak
+*.csv
+*.tsv
+*.jsonl
+exports
+backups
+generated-data
+data
+app/data
+tmp
+*.log
+
+# Misc
+.DS_Store
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
+tsconfig.tsbuildinfo
+next-env.d.ts

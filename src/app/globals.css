@@ -1,0 +1,953 @@
+@import "tailwindcss";
+
+:root {
+  /* Light main workspace — soft blue tint */
+  --bg-page: #f2f7fb;
+  --bg-page-mid: #eef5fb;
+  --bg-page-end: #e8f1f9;
+  --page-gradient: linear-gradient(
+    165deg,
+    #f2f7fb 0%,
+    #eef5fb 48%,
+    #e8f1f9 100%
+  );
+
+  /* Surfaces */
+  --surface-white: #ffffff;
+  --surface-soft: #f8fbfe;
+  --surface-pale: #eef4fa;
+  --surface-mist: #eaf3fb;
+
+  /* Vibrant blue KPI palette */
+  --blue-electric: #0f6bff;
+  --blue-royal: #1976ff;
+  --blue-mid: #1d5fd1;
+  --blue-deep: #2457a8;
+  --blue-bright: #2a6fcb;
+  --blue-navy: #1f4e8c;
+
+  /* Text — high contrast on light surfaces */
+  --text: #102447;
+  --text-secondary: #163154;
+  --text-muted: #52657a;
+  --text-soft: #52657a;
+  --text-on-blue: #ffffff;
+  --text-on-blue-soft: rgba(255, 255, 255, 0.92);
+
+  /* Brand accents */
+  --electric: #38bdf8;
+  --electric-strong: #0ea5e9;
+  --accent: #22d3ee;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #f43f5e;
+
+  /* Clearer panel separation */
+  --border: #d9e5f0;
+  --border-strong: rgba(15, 107, 255, 0.32);
+  --border-light: #d9e5f0;
+
+  --gradient: linear-gradient(135deg, #0f6bff 0%, #1976ff 45%, #38bdf8 100%);
+  --shadow-soft: 0 8px 28px rgba(16, 36, 71, 0.08), 0 2px 8px rgba(16, 36, 71, 0.05);
+  --shadow-card: 0 10px 32px rgba(16, 36, 71, 0.09), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+  --shadow-kpi: 0 12px 32px rgba(15, 107, 255, 0.24), 0 1px 0 rgba(255, 255, 255, 0.22) inset;
+
+  /* Legacy aliases (sidebar keeps its own hardcoded colours) */
+  --bg-deep: #f2f7fb;
+  --bg-navy: #0d2342;
+  --bg-panel: #ffffff;
+  --bg-card: #ffffff;
+  --bg-elevated: #f8fbfe;
+  --bg-sidebar: #0d2342;
+  --text-dim: #52657a;
+  --text-on-light: #102447;
+  --text-on-light-muted: #52657a;
+  --text-on-light-soft: #52657a;
+}
+
+@theme inline {
+  --color-background: var(--bg-page);
+  --color-foreground: var(--text);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page-gradient);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Soft blue-tinted workspace (sidebar keeps its own dark navy fill) */
+.app-bg {
+  background:
+    radial-gradient(900px 480px at 12% -5%, rgba(15, 107, 255, 0.06), transparent 55%),
+    radial-gradient(700px 400px at 100% 0%, rgba(56, 189, 248, 0.07), transparent 50%),
+    var(--page-gradient);
+  background-attachment: fixed;
+}
+
+/* Default panels — white on blue-tinted page, clear definition */
+.card {
+  background: #ffffff;
+  border: 1px solid #d9e5f0;
+  border-radius: 1rem;
+  box-shadow: var(--shadow-card);
+  color: #102447;
+}
+
+.card-light,
+.surface-light {
+  background: #ffffff !important;
+  border: 1px solid #d9e5f0 !important;
+  color: #102447 !important;
+  box-shadow: var(--shadow-soft) !important;
+}
+
+.card-pale {
+  background: linear-gradient(180deg, #f8fbfe 0%, #eaf3fb 100%) !important;
+  border: 1.5px solid #c5d8ea !important;
+  color: #102447 !important;
+  box-shadow: 0 8px 24px rgba(16, 36, 71, 0.08) !important;
+}
+
+/* Vibrant KPI / metric cards */
+.card-electric {
+  background: linear-gradient(145deg, #0f6bff 0%, #1976ff 55%, #1d5fd1 100%) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
+  box-shadow: var(--shadow-kpi) !important;
+}
+
+.card-medium {
+  background: linear-gradient(150deg, #2a6fcb 0%, #2457a8 50%, #1f4e8c 100%) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+  box-shadow: 0 12px 30px rgba(31, 78, 140, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
+}
+
+.card-royal {
+  background: linear-gradient(145deg, #1976ff 0%, #1d5fd1 60%, #2457a8 100%) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  color: #ffffff !important;
+  box-shadow: var(--shadow-kpi) !important;
+}
+
+.card-navy {
+  background: linear-gradient(155deg, #1f4e8c 0%, #163154 70%, #102447 100%) !important;
+  border-color: rgba(56, 189, 248, 0.25) !important;
+  color: #ffffff !important;
+  box-shadow: 0 12px 30px rgba(16, 36, 71, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+}
+
+.card-hover {
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-strong);
+  box-shadow: 0 14px 36px rgba(15, 107, 255, 0.12), 0 2px 8px rgba(16, 36, 71, 0.05);
+}
+
+/* Text on light surfaces (when slate utilities are used) */
+.card-light .text-slate-50,
+.card-light .text-slate-100,
+.card-light .text-slate-200,
+.card-pale .text-slate-50,
+.card-pale .text-slate-100,
+.card-pale .text-slate-200,
+.surface-light .text-slate-50,
+.surface-light .text-slate-100,
+.surface-light .text-slate-200,
+.card:not(.card-electric):not(.card-medium):not(.card-royal):not(.card-navy) .text-slate-50,
+.card:not(.card-electric):not(.card-medium):not(.card-royal):not(.card-navy) .text-slate-100,
+.card:not(.card-electric):not(.card-medium):not(.card-royal):not(.card-navy) .text-slate-200,
+table.data .text-slate-50,
+table.data .text-slate-100,
+table.data .text-slate-200 {
+  color: #102447 !important;
+}
+
+.card-light .text-slate-300,
+.card-light .text-slate-400,
+.card-pale .text-slate-300,
+.card-pale .text-slate-400,
+.surface-light .text-slate-300,
+.surface-light .text-slate-400,
+.card:not(.card-electric):not(.card-medium):not(.card-royal):not(.card-navy) .text-slate-300,
+.card:not(.card-electric):not(.card-medium):not(.card-royal):not(.card-navy) .text-slate-400,
+table.data .text-slate-300,
+table.data .text-slate-400 {
+  color: #52657a !important;
+}
+
+.card-light .text-slate-500,
+.card-light .text-slate-600,
+.card-pale .text-slate-500,
+.card-pale .text-slate-600,
+.surface-light .text-slate-500,
+.surface-light .text-slate-600,
+.card:not(.card-electric):not(.card-medium):not(.card-royal):not(.card-navy) .text-slate-500,
+.card:not(.card-electric):not(.card-medium):not(.card-royal):not(.card-navy) .text-slate-600,
+table.data .text-slate-500,
+table.data .text-slate-600 {
+  color: #52657a !important;
+}
+
+.card-light a.text-sky-300,
+.card-pale a.text-sky-300,
+table.data a.text-sky-300,
+.card:not(.card-electric):not(.card-medium):not(.card-royal):not(.card-navy) a.text-sky-300,
+.card-light .text-sky-300,
+.card-pale .text-sky-300 {
+  color: #0f6bff !important;
+}
+
+/* White text on vibrant blue KPI cards */
+.card-electric .text-slate-50,
+.card-electric .text-slate-100,
+.card-electric .text-slate-200,
+.card-medium .text-slate-50,
+.card-medium .text-slate-100,
+.card-medium .text-slate-200,
+.card-royal .text-slate-50,
+.card-royal .text-slate-100,
+.card-royal .text-slate-200,
+.card-navy .text-slate-50,
+.card-navy .text-slate-100,
+.card-navy .text-slate-200 {
+  color: #ffffff !important;
+}
+
+.card-electric .text-slate-300,
+.card-electric .text-slate-400,
+.card-electric .text-slate-500,
+.card-medium .text-slate-300,
+.card-medium .text-slate-400,
+.card-medium .text-slate-500,
+.card-royal .text-slate-300,
+.card-royal .text-slate-400,
+.card-royal .text-slate-500,
+.card-navy .text-slate-300,
+.card-navy .text-slate-400,
+.card-navy .text-slate-500,
+.card-electric .text-sky-100\/90,
+.card-electric .text-sky-100\/80 {
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 0.75rem;
+  padding: 0.55rem 0.95rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: all 0.15s ease;
+  cursor: pointer;
+  border: 1px solid transparent;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #0f6bff, #1d5fd1);
+  color: white;
+  box-shadow: 0 8px 22px rgba(15, 107, 255, 0.25);
+}
+
+.btn-primary:hover {
+  filter: brightness(1.06);
+}
+
+.btn-secondary {
+  background: #ffffff;
+  border-color: rgba(16, 36, 71, 0.12);
+  color: #102447;
+  box-shadow: 0 1px 2px rgba(16, 36, 71, 0.04);
+}
+
+.btn-secondary:hover {
+  background: #f3f8fc;
+  border-color: rgba(15, 107, 255, 0.28);
+  color: #0f6bff;
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: #3d5a80;
+}
+
+.btn-ghost:hover {
+  background: rgba(15, 107, 255, 0.08);
+  color: #102447;
+}
+
+.btn-danger {
+  background: rgba(244, 63, 94, 0.1);
+  border-color: rgba(244, 63, 94, 0.3);
+  color: #be123c;
+}
+
+/* Forms */
+.input,
+.select,
+.textarea {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(16, 36, 71, 0.12);
+  background: #ffffff;
+  color: #102447;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  box-shadow: 0 1px 2px rgba(16, 36, 71, 0.03);
+}
+
+.input:hover,
+.select:hover,
+.textarea:hover {
+  border-color: rgba(15, 107, 255, 0.35);
+  background: #f8fbfe;
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  border-color: #0f6bff;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(15, 107, 255, 0.18);
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: #8fa3bc;
+}
+
+.select option {
+  background: #ffffff;
+  color: #102447;
+}
+
+.label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #3d5a80;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  background: rgba(15, 107, 255, 0.1);
+  color: #1d5fd1;
+  border: 1px solid rgba(15, 107, 255, 0.2);
+}
+
+.badge-success {
+  background: rgba(16, 185, 129, 0.12);
+  color: #047857;
+  border-color: rgba(16, 185, 129, 0.28);
+}
+
+.badge-warning {
+  background: rgba(245, 158, 11, 0.12);
+  color: #b45309;
+  border-color: rgba(245, 158, 11, 0.28);
+}
+
+.badge-danger {
+  background: rgba(244, 63, 94, 0.1);
+  color: #be123c;
+  border-color: rgba(244, 63, 94, 0.28);
+}
+
+.badge-muted {
+  background: #eef4fa;
+  color: #3d5a80;
+  border-color: rgba(16, 36, 71, 0.1);
+}
+
+/* Tables */
+.table-wrap {
+  overflow-x: auto;
+  border-radius: 1rem;
+  background: #ffffff;
+}
+
+.table-wrap.card,
+.card.table-wrap {
+  background: #ffffff !important;
+  color: #102447;
+  box-shadow: var(--shadow-soft);
+  border-color: var(--border-light);
+}
+
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  background: #ffffff;
+  color: #102447;
+}
+
+table.data th {
+  text-align: left;
+  padding: 0.8rem 1rem;
+  color: #ffffff;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid rgba(15, 107, 255, 0.2);
+  font-weight: 600;
+  background: linear-gradient(180deg, #2a6fcb 0%, #1d5fd1 100%);
+}
+
+table.data td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid #e3eef8;
+  vertical-align: middle;
+  color: #102447;
+  background: #ffffff;
+}
+
+table.data tbody tr:nth-child(even) td {
+  background: #f8fbfe;
+}
+
+table.data tr:hover td {
+  background: #eef5fb !important;
+}
+
+table.data a {
+  color: #0f6bff;
+  font-weight: 600;
+}
+
+table.data a:hover {
+  color: #1d5fd1;
+  text-decoration: underline;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: rgba(15, 107, 255, 0.28);
+  border-radius: 99px;
+}
+
+.gradient-text {
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.glow-ring {
+  box-shadow: 0 0 0 1px rgba(15, 107, 255, 0.35), 0 0 18px rgba(15, 107, 255, 0.18);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-in {
+  animation: fade-in 0.25s ease both;
+}
+
+/*
+ * Sidebar navigation — PRESERVE current dark navy look.
+ * Do not restyle the sidebar chrome; only keep nav-link behaviour
+ * as used inside the existing dark sidebar.
+ */
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  border-radius: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  color: #c5d6eb;
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 0.15s ease;
+  border: 1px solid transparent;
+}
+
+.nav-link:hover {
+  background: rgba(56, 189, 248, 0.12);
+  color: #f4f8fc;
+}
+
+.nav-link.active {
+  background: linear-gradient(90deg, rgba(14, 165, 233, 0.28), rgba(99, 102, 241, 0.14));
+  color: #ffffff;
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.15), 0 0 18px rgba(14, 165, 233, 0.2);
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(16, 36, 71, 0.4);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 50;
+}
+
+/*
+ * Mobile navigation (portal → document.body)
+ * ------------------------------------------------
+ * iOS Safari-safe: NO backdrop-filter, blur, filter, or opacity tricks
+ * on the overlay. Dim only with a solid semi-transparent fill.
+ * Drawer is a sibling (not a child) of the backdrop, higher z-index.
+ * Portaled to body so app layout stacking contexts cannot trap it.
+ */
+.mobile-nav-backdrop {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10000;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 100dvh;
+  cursor: pointer;
+  /* Dim only — never blur (Safari can blur the entire composite layer tree). */
+  background: rgba(13, 35, 66, 0.55);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  filter: none;
+  opacity: 1;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.mobile-nav-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 10001;
+  display: flex;
+  flex-direction: column;
+  width: min(250px, 86vw);
+  max-width: 250px;
+  height: 100%;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  /* Solid navy — fully opaque, never translucent / never blurred */
+  background: #0d2342;
+  border-right: 1px solid var(--border);
+  box-shadow: 8px 0 32px rgba(0, 0, 0, 0.28);
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-overflow-scrolling: touch;
+  /* Explicitly disable anything that could reintroduce Safari blur/stacking bugs */
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  filter: none;
+  opacity: 1;
+  transform: none;
+  isolation: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* When mobile nav is open, body scroll is locked via inline styles in AppShell */
+body[data-mobile-nav-open="true"] {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.modal {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  top: 10%;
+  transform: translateX(-50%);
+  width: min(640px, calc(100vw - 2rem));
+  max-height: 80vh;
+  overflow: auto;
+}
+
+.modal.card,
+.z-60.card {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbfe 100%) !important;
+  color: #102447 !important;
+  border-color: var(--border-light) !important;
+  box-shadow: 0 24px 64px rgba(16, 36, 71, 0.18) !important;
+}
+
+.modal.card .text-slate-50,
+.modal.card .text-slate-100,
+.modal.card .text-slate-200,
+.z-60.card .text-slate-50,
+.z-60.card .text-slate-100,
+.z-60.card .text-slate-200 {
+  color: #102447 !important;
+}
+
+.modal.card .text-slate-400,
+.modal.card .text-slate-500,
+.z-60.card .text-slate-400,
+.z-60.card .text-slate-500 {
+  color: #3d5a80 !important;
+}
+
+.stalled {
+  outline: 1px solid rgba(245, 158, 11, 0.5);
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.12), 0 8px 20px rgba(245, 158, 11, 0.1);
+}
+
+/* Nested soft panels on light pages */
+.bg-black\/15,
+.bg-black\/20 {
+  background-color: rgba(238, 244, 250, 0.9) !important;
+}
+
+.bg-black\/30 {
+  background-color: rgba(16, 36, 71, 0.08) !important;
+}
+
+/* Page titles & body copy on light workspace */
+main h1,
+main h1.text-slate-50 {
+  color: #102447 !important;
+}
+
+main .text-slate-50 {
+  color: #102447 !important;
+}
+
+main .text-slate-100,
+main .text-slate-200 {
+  color: #163154 !important;
+}
+
+main .text-slate-300 {
+  color: #52657a !important;
+}
+
+main .text-slate-400 {
+  color: #52657a !important;
+}
+
+main .text-slate-500 {
+  color: #52657a !important;
+}
+
+main .text-slate-600 {
+  color: #52657a !important;
+}
+
+/* Dashboard chart helpers */
+.chart-track {
+  background: #d9e5f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.activity-row {
+  border-bottom: 1px solid #d9e5f0;
+}
+
+.activity-row:last-child {
+  border-bottom: none;
+}
+
+.activity-row-first .activity-title {
+  font-weight: 650;
+  color: #102447;
+}
+
+/* Re-assert white text on blue KPI cards inside main */
+main .card-electric .text-slate-50,
+main .card-electric .text-slate-100,
+main .card-electric .text-slate-200,
+main .card-medium .text-slate-50,
+main .card-medium .text-slate-100,
+main .card-medium .text-slate-200,
+main .card-royal .text-slate-50,
+main .card-royal .text-slate-100,
+main .card-royal .text-slate-200,
+main .card-navy .text-slate-50,
+main .card-navy .text-slate-100,
+main .card-navy .text-slate-200 {
+  color: #ffffff !important;
+}
+
+main .card-electric .text-slate-300,
+main .card-electric .text-slate-400,
+main .card-electric .text-slate-500,
+main .card-medium .text-slate-300,
+main .card-medium .text-slate-400,
+main .card-medium .text-slate-500,
+main .card-royal .text-slate-300,
+main .card-royal .text-slate-400,
+main .card-royal .text-slate-500,
+main .card-navy .text-slate-300,
+main .card-navy .text-slate-400,
+main .card-navy .text-slate-500 {
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+
+main .card-electric .text-sky-100\/90,
+main .card-electric .text-sky-100\/80,
+main .card-royal .text-sky-100\/90,
+main .card-navy .text-sky-100\/90 {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+/* AI callouts on light page */
+main .border-sky-500\/30 {
+  background: rgba(15, 107, 255, 0.04);
+}
+
+/* Auth */
+.auth-card {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbfe 100%);
+  border: 1px solid rgba(16, 36, 71, 0.1);
+  border-radius: 1rem;
+  box-shadow: 0 20px 50px rgba(16, 36, 71, 0.1);
+  color: #102447;
+}
+
+.auth-card .label {
+  color: #3d5a80;
+}
+
+.auth-card .text-slate-50,
+.auth-card .text-slate-100 {
+  color: #102447 !important;
+}
+
+.auth-card .text-slate-400,
+.auth-card .text-slate-500 {
+  color: #3d5a80 !important;
+}
+
+/*
+ * Auth branding screens (login + preview-gate only).
+ * Mid Omnirexis blue so white logo lettering (#ffffff in the official wordmark)
+ * stays visible — not washed-out near-white pastel.
+ */
+.login-page {
+  background:
+    radial-gradient(900px 520px at 12% -10%, rgba(0, 174, 239, 0.28), transparent 55%),
+    radial-gradient(760px 480px at 100% 8%, rgba(45, 56, 138, 0.35), transparent 50%),
+    linear-gradient(165deg, #1a4f9c 0%, #2463b8 32%, #2f78d0 62%, #3a8ad9 100%);
+  color: #f4f8fc;
+}
+
+.login-logo {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.login-logo-frame {
+  /* Mobile ~240–290px; desktop ~320–380px; never overflow viewport */
+  width: min(100%, 270px);
+  max-width: 100%;
+  margin-inline: auto;
+  padding-inline: 0.25rem;
+}
+
+@media (min-width: 390px) {
+  .login-logo-frame {
+    width: min(100%, 280px);
+  }
+}
+
+@media (min-width: 640px) {
+  .login-logo-frame {
+    width: min(100%, 340px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .login-logo-frame {
+    width: min(100%, 360px);
+  }
+}
+
+.login-logo-img,
+.login-logo-frame img,
+.login-logo-frame picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+.login-error {
+  border-color: rgba(190, 18, 60, 0.35);
+  background: #fff1f2;
+  color: #9f1239;
+}
+
+.login-footer {
+  color: rgba(244, 248, 252, 0.88);
+}
+
+/* Preview gate heading/supporting text on blue auth backdrop */
+.login-page .auth-intro-title {
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(16, 36, 71, 0.25);
+}
+
+.login-page .auth-intro-copy {
+  color: rgba(244, 248, 252, 0.9);
+}
+
+/*
+ * Sidebar brand header — official full pack wordmark (pre tagline-free crop).
+ * Shared by desktop sidebar and mobile drawer (SidebarChrome).
+ * Does not alter mobile-nav portal / backdrop stacking.
+ */
+.sidebar-brand {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid var(--border);
+  padding: 1.05rem 0.65rem;
+  min-height: 5.25rem;
+}
+
+/* Mobile close sits over the header corner so the logo can use full header width */
+.sidebar-brand--with-close {
+  padding-right: 2.5rem;
+}
+
+.sidebar-brand-close {
+  position: absolute;
+  top: 50%;
+  right: 0.35rem;
+  transform: translateY(-50%);
+  z-index: 2;
+  flex-shrink: 0;
+}
+
+.sidebar-brand-link {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-brand-logo-wrap {
+  /* ~85–90% of available sidebar-header width */
+  box-sizing: border-box;
+  width: 90%;
+  max-width: 100%;
+  margin-inline: auto;
+  flex-shrink: 0;
+}
+
+.sidebar-brand-logo-wrap picture {
+  display: block;
+  width: 100%;
+}
+
+.sidebar-brand-logo-wrap img,
+.sidebar-brand-logo {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+  max-width: 100% !important;
+  object-fit: contain;
+  object-position: center center;
+}
+
+/* Login page uses app-bg — titles above card stay readable on light bg */
+.app-bg h1.text-slate-50 {
+  color: #102447 !important;
+}
+
+.app-bg .text-sky-300\/90 {
+  color: #0f6bff !important;
+}
+
+.app-bg .text-slate-600 {
+  color: #5a7394 !important;
+}
+
+/* AI drawer stays dark branded panel */
+.ai-drawer {
+  background: linear-gradient(180deg, #0d2342 0%, #102447 50%, #163154 100%) !important;
+  color: #f4f8fc !important;
+  border-color: rgba(56, 189, 248, 0.22) !important;
+}
+
+.ai-drawer .text-slate-50,
+.ai-drawer .text-slate-100,
+.ai-drawer .text-slate-200 {
+  color: #f4f8fc !important;
+}
+
+.ai-drawer .text-slate-300,
+.ai-drawer .text-slate-400,
+.ai-drawer .text-slate-500 {
+  color: #c5d6eb !important;
+}
+
+/* Pipeline wells on light workspace */
+.pipeline-well {
+  background: rgba(238, 244, 250, 0.85);
+  border-color: rgba(15, 107, 255, 0.18);
+}
+
+/* Sky links on light pages */
+main a.text-sky-300 {
+  color: #0f6bff !important;
+}
+
+main a.text-sky-300:hover {
+  color: #1d5fd1 !important;
+}

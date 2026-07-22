@@ -1,0 +1,551 @@
+// Omnirexis CRM — local isolated schema only.
+// Never point at production databases.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Organization {
+  id          String   @id @default(cuid())
+  name        String
+  website     String?
+  industry    String?
+  logoUrl     String?
+  branding    String? // JSON
+  onboarding  String? // JSON progress
+  demoMode    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  users       User[]
+  pipelines   Pipeline[]
+  companies   Company[]
+  contacts    Contact[]
+  leads       Lead[]
+  deals       Deal[]
+  tasks       Task[]
+  meetings    Meeting[]
+  communications Communication[]
+  notes       Note[]
+  documents   Document[]
+  tags        Tag[]
+  automations Automation[]
+  notifications Notification[]
+  activities  Activity[]
+  customFields CustomField[]
+  webhooks    Webhook[]
+  auditLogs   AuditLog[]
+}
+
+model User {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  email          String   @unique
+  passwordHash   String
+  name           String
+  role           String   @default("sales_user") // owner, administrator, sales_manager, sales_user, consultant, viewer
+  title          String?
+  phone          String?
+  avatarUrl      String?
+  active         Boolean  @default(true)
+  lastLoginAt    DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  deletedAt      DateTime?
+
+  ownedLeads     Lead[]     @relation("LeadOwner")
+  ownedDeals     Deal[]     @relation("DealOwner")
+  assignedTasks  Task[]     @relation("TaskAssignee")
+  createdTasks   Task[]     @relation("TaskCreator")
+  meetingsOwned  Meeting[]  @relation("MeetingOwner")
+  notifications  Notification[]
+  activities     Activity[]
+  notes          Note[]
+  documents      Document[]
+  auditLogs      AuditLog[]
+  sessions       Session[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model Pipeline {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  isDefault      Boolean  @default(false)
+  type           String   @default("sales") // sales, leads
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  stages         Stage[]
+  deals          Deal[]
+}
+
+model Stage {
+  id          String   @id @default(cuid())
+  pipelineId  String
+  pipeline    Pipeline @relation(fields: [pipelineId], references: [id], onDelete: Cascade)
+  name        String
+  key         String
+  position    Int      @default(0)
+  probability Int      @default(0)
+  color       String   @default("#3B82F6")
+  isWon       Boolean  @default(false)
+  isLost      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deals       Deal[]
+  leads       Lead[]
+}
+
+model Company {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  website        String?
+  industry       String?
+  size           String?
+  estimatedRevenue Float?
+  address        String?
+  city           String?
+  country        String?  @default("United Kingdom")
+  phone          String?
+  notes          String?
+  leadScore      Int      @default(0)
+  prospectScore  Int      @default(0)
+  currentSystems String?
+  currentCrm     String?
+  currentPhoneSystem String?
+  automationOpportunities String?
+  aiOpportunities String?
+  // Omnirexis Opportunity Assessment
+  painPoints     String?
+  repetitiveTasks String?
+  customerServiceIssues String?
+  salesInefficiencies String?
+  marketingInefficiencies String?
+  estimatedTimeSavings String?
+  estimatedCostSavings String?
+  estimatedRevenueOpportunity String?
+  recommendedServices String?
+  hubspotId      String?
+  deletedAt      DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  contacts       Contact[]
+  leads          Lead[]
+  deals          Deal[]
+  tasks          Task[]
+  meetings       Meeting[]
+  communications Communication[]
+  noteRecords    Note[]     @relation("CompanyNotes")
+  documents      Document[]
+  activities     Activity[]
+  tags           TagOnCompany[]
+}
+
+model Contact {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  firstName      String
+  lastName       String
+  jobTitle       String?
+  email          String?
+  mobile         String?
+  officePhone    String?
+  linkedin       String?
+  website        String?
+  address        String?
+  notes          String?
+  leadSource     String?
+  companyId      String?
+  company        Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  hubspotId      String?
+  deletedAt      DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  deals          DealContact[]
+  tasks          Task[]
+  meetings       MeetingAttendee[]
+  communications Communication[]
+  noteRecords    Note[]     @relation("ContactNotes")
+  documents      Document[]
+  activities     Activity[]
+  tags           TagOnContact[]
+  convertedFrom  Lead?
+}
+
+model Lead {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  title          String?
+  firstName      String
+  lastName       String
+  email          String?
+  phone          String?
+  website        String?
+  companyName    String?
+  companyId      String?
+  company        Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  status         String   @default("new")
+  stageId        String?
+  stage          Stage?   @relation(fields: [stageId], references: [id], onDelete: SetNull)
+  source         String?
+  score          Int      @default(0)
+  estimatedValue Float    @default(0)
+  ownerId        String?
+  owner          User?    @relation("LeadOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  lastContactAt  DateTime?
+  nextFollowUpAt DateTime?
+  notes          String?
+  convertedAt    DateTime?
+  convertedContactId String? @unique
+  convertedContact Contact? @relation(fields: [convertedContactId], references: [id], onDelete: SetNull)
+  hubspotId      String?
+  deletedAt      DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  tasks          Task[]
+  activities     Activity[]
+  tags           TagOnLead[]
+}
+
+model Deal {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  value          Float    @default(0)
+  probability    Int      @default(10)
+  priority       String   @default("medium") // low, medium, high, urgent
+  expectedClose  DateTime?
+  products       String?
+  notes          String?
+  nextAction     String?
+  stageEnteredAt DateTime @default(now())
+  pipelineId     String
+  pipeline       Pipeline @relation(fields: [pipelineId], references: [id], onDelete: Cascade)
+  stageId        String
+  stage          Stage    @relation(fields: [stageId], references: [id])
+  companyId      String?
+  company        Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  ownerId        String?
+  owner          User?    @relation("DealOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  hubspotId      String?
+  deletedAt      DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  contacts       DealContact[]
+  tasks          Task[]
+  meetings       Meeting[]
+  communications Communication[]
+  noteRecords    Note[]     @relation("DealNotes")
+  documents      Document[]
+  activities     Activity[]
+}
+
+model DealContact {
+  id        String  @id @default(cuid())
+  dealId    String
+  deal      Deal    @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  contactId String
+  contact   Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  role      String? // decision maker, champion, influencer
+
+  @@unique([dealId, contactId])
+}
+
+model Task {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  title          String
+  description    String?
+  dueDate        DateTime?
+  dueTime        String?
+  priority       String   @default("medium")
+  type           String   @default("follow_up") // call, email, follow_up, meeting, proposal, review, admin, other
+  status         String   @default("open") // open, completed, cancelled
+  reminderAt     DateTime?
+  recurring      String? // none, daily, weekly, monthly
+  assigneeId     String?
+  assignee       User?    @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  creatorId      String?
+  creator        User?    @relation("TaskCreator", fields: [creatorId], references: [id], onDelete: SetNull)
+  contactId      String?
+  contact        Contact? @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  companyId      String?
+  company        Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  dealId         String?
+  deal           Deal?    @relation(fields: [dealId], references: [id], onDelete: SetNull)
+  leadId         String?
+  lead           Lead?    @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  completedAt    DateTime?
+  deletedAt      DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Meeting {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  title          String
+  description    String?
+  startAt        DateTime
+  endAt          DateTime
+  location       String?
+  meetingType    String   @default("zoom") // zoom, in_person, phone, other
+  zoomLink       String?
+  outlookEventId String?
+  outcome        String?
+  notes          String?
+  transcript     String?
+  summary        String?
+  ownerId        String?
+  owner          User?    @relation("MeetingOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  companyId      String?
+  company        Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  dealId         String?
+  deal           Deal?    @relation(fields: [dealId], references: [id], onDelete: SetNull)
+  deletedAt      DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  attendees      MeetingAttendee[]
+}
+
+model MeetingAttendee {
+  id        String  @id @default(cuid())
+  meetingId String
+  meeting   Meeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  contactId String?
+  contact   Contact? @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  email     String?
+  name      String?
+}
+
+model Communication {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  type           String   // email, call, meeting, note, sms, voicemail, zoom
+  direction      String   @default("outbound") // inbound, outbound, internal
+  subject        String
+  body           String?
+  status         String   @default("logged") // draft, logged, sent, failed
+  duration       Int? // seconds for calls
+  occurredAt     DateTime @default(now())
+  contactId      String?
+  contact        Contact? @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  companyId      String?
+  company        Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  dealId         String?
+  deal           Deal?    @relation(fields: [dealId], references: [id], onDelete: SetNull)
+  createdById    String?
+  deletedAt      DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Note {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  content        String
+  authorId       String?
+  author         User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  contactId      String?
+  contact        Contact? @relation("ContactNotes", fields: [contactId], references: [id], onDelete: SetNull)
+  companyId      String?
+  company        Company? @relation("CompanyNotes", fields: [companyId], references: [id], onDelete: SetNull)
+  dealId         String?
+  deal           Deal?    @relation("DealNotes", fields: [dealId], references: [id], onDelete: SetNull)
+  deletedAt      DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Document {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  type           String   @default("file") // proposal, contract, quote, report, discovery, implementation, meeting_summary, file
+  mimeType       String?
+  sizeBytes      Int?
+  url            String?
+  version        Int      @default(1)
+  notes          String?
+  uploadedById   String?
+  uploadedBy     User?    @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  contactId      String?
+  contact        Contact? @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  companyId      String?
+  company        Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  dealId         String?
+  deal           Deal?    @relation(fields: [dealId], references: [id], onDelete: SetNull)
+  deletedAt      DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Tag {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  color          String   @default("#38BDF8")
+  contacts       TagOnContact[]
+  companies      TagOnCompany[]
+  leads          TagOnLead[]
+
+  @@unique([organizationId, name])
+}
+
+model TagOnContact {
+  tagId     String
+  contactId String
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  contact   Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  @@id([tagId, contactId])
+}
+
+model TagOnCompany {
+  tagId     String
+  companyId String
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  @@id([tagId, companyId])
+}
+
+model TagOnLead {
+  tagId  String
+  leadId String
+  tag    Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  lead   Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  @@id([tagId, leadId])
+}
+
+model Activity {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  type           String
+  title          String
+  description    String?
+  metadata       String? // JSON
+  userId         String?
+  user           User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  contactId      String?
+  contact        Contact? @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  companyId      String?
+  company        Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  dealId         String?
+  deal           Deal?    @relation(fields: [dealId], references: [id], onDelete: SetNull)
+  leadId         String?
+  lead           Lead?    @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  createdAt      DateTime @default(now())
+}
+
+model Automation {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  description    String?
+  enabled        Boolean  @default(true)
+  triggerType    String
+  triggerConfig  String? // JSON
+  conditionType  String?
+  conditionConfig String? // JSON
+  actionType     String
+  actionConfig   String? // JSON
+  runCount       Int      @default(0)
+  lastRunAt      DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Notification {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title          String
+  body           String?
+  type           String   @default("info")
+  read           Boolean  @default(false)
+  href           String?
+  createdAt      DateTime @default(now())
+}
+
+model CustomField {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  entity         String   // lead, contact, company, deal
+  name           String
+  key            String
+  fieldType      String   @default("text") // text, number, date, select, boolean
+  options        String? // JSON
+  required       Boolean  @default(false)
+  position       Int      @default(0)
+  createdAt      DateTime @default(now())
+
+  @@unique([organizationId, entity, key])
+}
+
+model Webhook {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  url            String
+  secret         String?
+  events         String   // JSON array
+  enabled        Boolean  @default(false)
+  lastTriggeredAt DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model AuditLog {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String?
+  user           User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action         String
+  entityType     String?
+  entityId       String?
+  details        String?
+  createdAt      DateTime @default(now())
+}
+
+model DashboardLayout {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  widgets   String   // JSON array of widget config
+  updatedAt DateTime @updatedAt
+}

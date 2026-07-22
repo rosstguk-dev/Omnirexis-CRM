@@ -1,0 +1,16 @@
+# Omnirexis CRM — isolated Railway service configuration
+# Create a NEW Railway project. Do not attach the Omnirexis website service.
+
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+startCommand = "npm run start:prod"
+healthcheckPath = "/api/health"
+healthcheckTimeout = 60
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 5
+
+# Use a single replica so one SQLite file stays on one volume.
+numReplicas = 1
