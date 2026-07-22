@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import path from "node:path";
 import Database from "better-sqlite3";
 
 const MIGRATION_ID = "20260722000000_init";
@@ -46,7 +47,43 @@ export class VercelPreviewSchemaInitializationError extends Error {
 
 type InitializeOptions = {
   migrationSql?: string;
+  reportDiagnostic?: (diagnostic: VercelPreviewSchemaDiagnostic) => void;
 };
+
+export type VercelPreviewSchemaDiagnostic = {
+  operation: string;
+  errorClass: string;
+  errorCode: string;
+};
+
+function migrationAssetPath() {
+  const runtimeRoot = process.env.LAMBDA_TASK_ROOT?.trim() || process.cwd();
+  return path.join(runtimeRoot, VERCEL_PREVIEW_MIGRATION_PATH);
+}
+
+function safeDiagnostic(
+  operation: string,
+  error: unknown,
+): VercelPreviewSchemaDiagnostic {
+  const candidate = error as { name?: unknown; code?: unknown } | null;
+  const errorClass =
+    typeof candidate?.name === "string" &&
+    /^[A-Za-z][A-Za-z0-9_]*$/.test(candidate.name)
+      ? candidate.name
+      : "UnknownError";
+  const rawCode = candidate?.code;
+  const errorCode =
+    (typeof rawCode === "string" || typeof rawCode === "number") &&
+    /^[A-Z0-9_]+$/.test(String(rawCode))
+      ? String(rawCode)
+      : "UNKNOWN";
+
+  return { operation, errorClass, errorCode };
+}
+
+function reportSafeDiagnostic(diagnostic: VercelPreviewSchemaDiagnostic) {
+  console.error("[vercel-preview-schema] initialization failed", diagnostic);
+}
 
 function existingTableNames(database: Database.Database) {
   const rows = database
@@ -72,20 +109,22 @@ export function initializeVercelPreviewSchema(
   options: InitializeOptions = {},
 ) {
   let database: Database.Database | undefined;
+  let operation = "read_migration_asset";
 
   try {
     const migrationSql =
       options.migrationSql ??
-      fs.readFileSync(
-        "prisma/migrations/20260722000000_init/migration.sql",
-        "utf8",
-      );
+      fs.readFileSync(migrationAssetPath(), "utf8");
 
+    operation = "open_database";
     database = new Database(filePath);
+    operation = "configure_database";
     database.pragma("busy_timeout = 10000");
     database.pragma("foreign_keys = ON");
+    operation = "begin_transaction";
     database.exec("BEGIN IMMEDIATE");
 
+    operation = "create_migration_marker";
     database.exec(`
       CREATE TABLE IF NOT EXISTS "${MIGRATION_RECORD_TABLE}" (
         "id" TEXT NOT NULL PRIMARY KEY,
@@ -93,6 +132,7 @@ export function initializeVercelPreviewSchema(
       )
     `);
 
+    operation = "read_migration_marker";
     const applied = database
       .prepare(
         `SELECT 1 FROM "${MIGRATION_RECORD_TABLE}" WHERE "id" = ? LIMIT 1`,
@@ -100,18 +140,22 @@ export function initializeVercelPreviewSchema(
       .get(MIGRATION_ID);
 
     if (!applied) {
+      operation = "inspect_schema";
       const missingBefore = missingExpectedTables(database);
 
       if (missingBefore.length === EXPECTED_TABLES.length) {
+        operation = "apply_migration";
         database.exec(migrationSql);
       } else if (missingBefore.length > 0) {
         throw new Error("Preview database contains a partial schema.");
       }
 
+      operation = "verify_schema";
       if (missingExpectedTables(database).length > 0) {
         throw new Error("Preview database schema verification failed.");
       }
 
+      operation = "record_migration";
       database
         .prepare(
           `INSERT INTO "${MIGRATION_RECORD_TABLE}" ("id") VALUES (?)`,
@@ -121,8 +165,9 @@ export function initializeVercelPreviewSchema(
       throw new Error("Preview database schema marker is inconsistent.");
     }
 
+    operation = "commit_transaction";
     database.exec("COMMIT");
-  } catch {
+  } catch (error) {
     if (database?.inTransaction) {
       try {
         database.exec("ROLLBACK");
@@ -130,6 +175,9 @@ export function initializeVercelPreviewSchema(
         // Preserve the sanitized initialization error below.
       }
     }
+    (options.reportDiagnostic ?? reportSafeDiagnostic)(
+      safeDiagnostic(operation, error),
+    );
     throw new VercelPreviewSchemaInitializationError();
   } finally {
     database?.close();

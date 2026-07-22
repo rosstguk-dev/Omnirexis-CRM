@@ -62,6 +62,7 @@ function queryThroughVercelPreviewRuntime(temporaryDirectory: string) {
       TEMP: temporaryDirectory,
       VERCEL: "1",
       VERCEL_ENV: "preview",
+      LAMBDA_TASK_ROOT: process.cwd(),
     };
     delete environment.SQLITE_PATH;
     delete environment.DATABASE_URL;
@@ -71,7 +72,12 @@ function queryThroughVercelPreviewRuntime(temporaryDirectory: string) {
 
     const child = spawn(
       process.execPath,
-      ["--import", "tsx", "tests/helpers/query-empty-vercel-preview.ts"],
+      [
+        "--import",
+        "tsx",
+        "tests/helpers/query-empty-vercel-preview.ts",
+        temporaryDirectory,
+      ],
       {
         cwd: process.cwd(),
         env: environment,
@@ -204,11 +210,17 @@ test("serializes simultaneous initialization attempts", async () => {
 test("rolls back failures and exposes only a sanitized error", () => {
   const databasePath = temporaryDatabasePath();
   const privateMarker = "PRIVATE_VALUE_MUST_NOT_APPEAR";
+  const diagnostics: {
+    operation: string;
+    errorClass: string;
+    errorCode: string;
+  }[] = [];
 
   assert.throws(
     () =>
       initializeVercelPreviewSchema(databasePath, {
         migrationSql: `CREATE TABLE should_roll_back (id TEXT); INVALID ${privateMarker};`,
+        reportDiagnostic: (diagnostic) => diagnostics.push(diagnostic),
       }),
     (error: unknown) => {
       assert.equal(error instanceof VercelPreviewSchemaInitializationError, true);
@@ -217,6 +229,14 @@ test("rolls back failures and exposes only a sanitized error", () => {
       return true;
     },
   );
+
+  assert.deepEqual(diagnostics, [
+    {
+      operation: "apply_migration",
+      errorClass: "SqliteError",
+      errorCode: "SQLITE_ERROR",
+    },
+  ]);
 
   const database = new Database(databasePath, { readonly: true });
   try {
