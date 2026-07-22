@@ -19,6 +19,22 @@ function previewGateRequired() {
   return v.length > 0;
 }
 
+export function authRedirectPath(
+  pathname: string,
+  session: string | undefined,
+) {
+  const isAuthPage =
+    pathname === "/login" ||
+    pathname === "/register" ||
+    pathname === "/preview-gate";
+
+  if (!session && !isAuthPage) return "/login";
+  if (session && (pathname === "/login" || pathname === "/register")) {
+    return "/";
+  }
+  return null;
+}
+
 /**
  * Auth + optional preview gate.
  * Redirects use publicOrigin (NEXT_PUBLIC_APP_URL / x-forwarded-host), never 0.0.0.0.
@@ -54,17 +70,9 @@ export async function proxy(request: NextRequest) {
   }
 
   const session = request.cookies.get("omnirexis_crm_session")?.value;
-  const isAuthPage =
-    pathname === "/login" ||
-    pathname === "/register" ||
-    pathname === "/preview-gate";
-
-  if (!session && !isAuthPage) {
-    return redirectPublic(request, "/login", 307);
-  }
-
-  if (session && (pathname === "/login" || pathname === "/register")) {
-    return redirectPublic(request, "/", 307);
+  const authRedirect = authRedirectPath(pathname, session);
+  if (authRedirect) {
+    return redirectPublic(request, authRedirect, 307);
   }
 
   return NextResponse.next();

@@ -5,8 +5,16 @@ import path from "node:path";
 import test from "node:test";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "../src/generated/prisma/client";
-import { ensureVercelPreviewDemoAccount } from "../src/lib/vercel-preview-demo";
+import {
+  isVercelPreviewDemoSession,
+  vercelPreviewDemoSessionToken,
+} from "../src/lib/auth";
+import {
+  ensureVercelPreviewDemoAccount,
+  getVercelPreviewDemoUser,
+} from "../src/lib/vercel-preview-demo";
 import { initializeVercelPreviewSchema } from "../src/lib/vercel-preview-schema";
+import { authRedirectPath } from "../src/proxy";
 
 const PREVIEW_ENVIRONMENT = {
   VERCEL: "1",
@@ -22,6 +30,58 @@ function createEmptyDatabase() {
   const adapter = new PrismaBetterSqlite3({ url: databasePath });
   return new PrismaClient({ adapter });
 }
+
+test("keeps the first demo login valid across isolated Preview databases", async () => {
+  const loginDatabase = createEmptyDatabase();
+  const protectedRouteDatabase = createEmptyDatabase();
+  try {
+    const login = await ensureVercelPreviewDemoAccount(
+      loginDatabase,
+      PREVIEW_ENVIRONMENT,
+    );
+    const token = vercelPreviewDemoSessionToken(PREVIEW_ENVIRONMENT);
+
+    assert.equal(login.status, "ready");
+    assert.equal(isVercelPreviewDemoSession(token ?? undefined, PREVIEW_ENVIRONMENT), true);
+    assert.equal(authRedirectPath("/login", token ?? undefined), "/");
+    assert.equal(authRedirectPath("/", token ?? undefined), null);
+    assert.equal(await protectedRouteDatabase.session.count(), 0);
+
+    const user = await getVercelPreviewDemoUser(
+      protectedRouteDatabase,
+      PREVIEW_ENVIRONMENT,
+    );
+    assert.equal(user?.email, "demo.owner@example.com");
+    assert.equal(user?.organization.demoMode, true);
+    assert.equal(
+      JSON.parse(user?.organization.onboarding ?? "{}").completed,
+      true,
+    );
+    assert.equal(await protectedRouteDatabase.session.count(), 0);
+  } finally {
+    await loginDatabase.$disconnect();
+    await protectedRouteDatabase.$disconnect();
+  }
+});
+
+test("repeat Preview demo logins use the same stable session marker", () => {
+  const first = vercelPreviewDemoSessionToken(PREVIEW_ENVIRONMENT);
+  const second = vercelPreviewDemoSessionToken(PREVIEW_ENVIRONMENT);
+  assert.equal(first, second);
+  assert.equal(isVercelPreviewDemoSession(first ?? undefined, PREVIEW_ENVIRONMENT), true);
+});
+
+test("Preview demo session handling is disabled outside Preview", () => {
+  const nonPreview = { VERCEL: "1", VERCEL_ENV: "production" } as NodeJS.ProcessEnv;
+  assert.equal(vercelPreviewDemoSessionToken(nonPreview), null);
+  assert.equal(
+    isVercelPreviewDemoSession(
+      vercelPreviewDemoSessionToken(PREVIEW_ENVIRONMENT) ?? undefined,
+      nonPreview,
+    ),
+    false,
+  );
+});
 
 test("creates only the minimum fictional account in an empty Preview database", async () => {
   const database = createEmptyDatabase();

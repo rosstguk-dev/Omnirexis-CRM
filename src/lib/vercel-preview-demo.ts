@@ -9,11 +9,26 @@ export type PreviewDemoAccountResult =
   | { status: "ready"; userId: string }
   | { status: "unavailable" };
 
-function isVercelPreview(environment: NodeJS.ProcessEnv) {
+export function isVercelPreview(environment: NodeJS.ProcessEnv) {
   return (
     (environment.VERCEL === "1" || environment.VERCEL === "true") &&
     environment.VERCEL_ENV === "preview"
   );
+}
+
+export async function getVercelPreviewDemoUser(
+  database: PrismaClient,
+  environment: NodeJS.ProcessEnv = process.env,
+) {
+  if (!isVercelPreview(environment)) return null;
+
+  const result = await ensureVercelPreviewDemoAccount(database, environment);
+  if (result.status !== "ready") return null;
+
+  return database.user.findUnique({
+    where: { id: result.userId },
+    include: { organization: true },
+  });
 }
 
 /**

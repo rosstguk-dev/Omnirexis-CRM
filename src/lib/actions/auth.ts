@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import {
   createSession,
+  createVercelPreviewDemoSession,
   destroySession,
   hashPassword,
   verifyPassword,
@@ -45,7 +46,9 @@ export async function demoLoginAction() {
     if (result.status === "unavailable") {
       return { error: "Demo mode is unavailable in this environment." };
     }
-    await createSession(result.userId);
+    if (!(await createVercelPreviewDemoSession())) {
+      await createSession(result.userId);
+    }
   } catch {
     return { error: "Demo mode is temporarily unavailable." };
   }
