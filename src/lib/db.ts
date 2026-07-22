@@ -8,10 +8,16 @@ import {
   isVercelRuntime,
   RAILWAY_DEFAULT_SQLITE_PATH,
 } from "@/lib/config";
+import { initializeVercelPreviewSchema } from "@/lib/vercel-preview-schema";
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
+
+const VERCEL_PREVIEW_SQLITE_PATH = path.join(
+  os.tmpdir(),
+  "omnirexis-crm-preview.db",
+);
 
 /**
  * Resolve absolute SQLite filesystem path for better-sqlite3 / Prisma.
@@ -41,7 +47,7 @@ export function resolveSqlitePath(): string {
 
   // Vercel path is ephemeral and starts without packaged customer/demo data.
   if (isVercelRuntime()) {
-    return path.join(os.tmpdir(), "omnirexis-crm-preview.db");
+    return VERCEL_PREVIEW_SQLITE_PATH;
   }
 
   return path.join(
@@ -75,6 +81,15 @@ function createPrismaClient() {
       error,
     );
     throw error;
+  }
+
+  const isVercelPreviewDatabase =
+    isVercelRuntime() &&
+    process.env.VERCEL_ENV === "preview" &&
+    filePath === VERCEL_PREVIEW_SQLITE_PATH;
+
+  if (isVercelPreviewDatabase) {
+    initializeVercelPreviewSchema(filePath);
   }
 
   const adapter = new PrismaBetterSqlite3({ url: filePath });

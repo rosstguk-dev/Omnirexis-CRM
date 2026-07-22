@@ -19,7 +19,8 @@
     "db:studio": "prisma studio --port 5556",
     "postinstall": "prisma generate",
     "verify:routes": "tsx scripts/verify-routes.ts",
-    "verify:persistence": "tsx scripts/verify-persistence.ts"
+    "verify:persistence": "tsx scripts/verify-persistence.ts",
+    "test:vercel-schema": "tsx --test tests/vercel-preview-schema.test.ts"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.8.0",
