@@ -5,11 +5,14 @@ import path from "node:path";
 import { spawn } from "node:child_process";
 import test from "node:test";
 import Database from "better-sqlite3";
+import { VERCEL_PREVIEW_MIGRATION_SQL } from "../src/lib/vercel-preview-migration-sql";
 import {
   initializeVercelPreviewSchema,
-  VERCEL_PREVIEW_MIGRATION_PATH,
   VercelPreviewSchemaInitializationError,
 } from "../src/lib/vercel-preview-schema";
+
+const VERCEL_PREVIEW_MIGRATION_PATH =
+  "prisma/migrations/20260722000000_init/migration.sql";
 
 function temporaryDatabasePath() {
   const directory = fs.mkdtempSync(
@@ -62,13 +65,13 @@ function queryThroughVercelPreviewRuntime(temporaryDirectory: string) {
       TEMP: temporaryDirectory,
       VERCEL: "1",
       VERCEL_ENV: "preview",
-      LAMBDA_TASK_ROOT: process.cwd(),
     };
     delete environment.SQLITE_PATH;
     delete environment.DATABASE_URL;
     delete environment.RAILWAY_ENVIRONMENT;
     delete environment.RAILWAY_PROJECT_ID;
     delete environment.RAILWAY_SERVICE_ID;
+    delete environment.LAMBDA_TASK_ROOT;
 
     const child = spawn(
       process.execPath,
@@ -121,7 +124,14 @@ test("initializes a completely empty Vercel Preview database without seed data",
   }
 });
 
-test("initializes the schema before the first Prisma query in Vercel Preview", async () => {
+test("keeps the bundled migration synchronized with the checked-in SQL", () => {
+  assert.equal(
+    VERCEL_PREVIEW_MIGRATION_SQL,
+    fs.readFileSync(VERCEL_PREVIEW_MIGRATION_PATH, "utf8"),
+  );
+});
+
+test("initializes before the first Prisma query without a working-directory asset", async () => {
   const temporaryDirectory = fs.mkdtempSync(
     path.join(os.tmpdir(), "omnirexis-vercel-runtime-test-"),
   );

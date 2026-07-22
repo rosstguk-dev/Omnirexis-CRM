@@ -1,12 +1,8 @@
-import fs from "node:fs";
-import path from "node:path";
 import Database from "better-sqlite3";
+import { VERCEL_PREVIEW_MIGRATION_SQL } from "@/lib/vercel-preview-migration-sql";
 
 const MIGRATION_ID = "20260722000000_init";
 const MIGRATION_RECORD_TABLE = "_VercelPreviewSchemaMigration";
-
-export const VERCEL_PREVIEW_MIGRATION_PATH =
-  "prisma/migrations/20260722000000_init/migration.sql";
 
 const EXPECTED_TABLES = [
   "Activity",
@@ -56,11 +52,6 @@ export type VercelPreviewSchemaDiagnostic = {
   errorCode: string;
 };
 
-function migrationAssetPath() {
-  const runtimeRoot = process.env.LAMBDA_TASK_ROOT?.trim() || process.cwd();
-  return path.join(runtimeRoot, VERCEL_PREVIEW_MIGRATION_PATH);
-}
-
 function safeDiagnostic(
   operation: string,
   error: unknown,
@@ -109,14 +100,11 @@ export function initializeVercelPreviewSchema(
   options: InitializeOptions = {},
 ) {
   let database: Database.Database | undefined;
-  let operation = "read_migration_asset";
+  let operation = "open_database";
 
   try {
-    const migrationSql =
-      options.migrationSql ??
-      fs.readFileSync(migrationAssetPath(), "utf8");
+    const migrationSql = options.migrationSql ?? VERCEL_PREVIEW_MIGRATION_SQL;
 
-    operation = "open_database";
     database = new Database(filePath);
     operation = "configure_database";
     database.pragma("busy_timeout = 10000");
