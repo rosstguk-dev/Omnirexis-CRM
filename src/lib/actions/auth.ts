@@ -8,6 +8,7 @@ import {
   verifyPassword,
 } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { ensureVercelPreviewDemoAccount } from "@/lib/vercel-preview-demo";
 
 export async function loginAction(formData: FormData) {
   const email = String(formData.get("email") ?? "")
@@ -39,13 +40,15 @@ export async function logoutAction() {
 }
 
 export async function demoLoginAction() {
-  const user = await prisma.user.findFirst({
-    where: { email: "demo.owner@example.com" },
-  });
-  if (!user) {
-    return { error: "Demo user not found. Run npm run db:seed." };
+  try {
+    const result = await ensureVercelPreviewDemoAccount(prisma);
+    if (result.status === "unavailable") {
+      return { error: "Demo mode is unavailable in this environment." };
+    }
+    await createSession(result.userId);
+  } catch {
+    return { error: "Demo mode is temporarily unavailable." };
   }
-  await createSession(user.id);
   redirect("/");
 }
 

@@ -93,8 +93,8 @@ export default function LoginPage() {
           </form>
 
           <p className="mt-5 text-center text-xs text-slate-500">
-            Demo: demo.owner@example.com · password in your private share note.
-            Public registration is disabled on preview deployments.
+            Enter demo mode to create or reuse the fictional Preview workspace.
+            Public registration remains disabled on preview deployments.
           </p>
           <p className="mt-3 text-center text-sm text-slate-500">
             Local testing only:{" "}
